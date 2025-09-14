@@ -2,381 +2,447 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<title>Noticias sobre Cibercriminalidad y Seguridad Informática</title>
+<title>CyberCrime News Hub - Noticias de Ciberseguridad</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Source+Code+Pro:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <style>
 :root {
-    --bg: #0a0e14;
-    --card: #131822;
-    --accent: #00ff9d;
-    --text: #e0e0e0;
-    --muted: #8b949e;
-    --column-bg-es: rgba(0, 255, 157, 0.08);
-    --column-bg-en: rgba(0, 180, 255, 0.08);
-    --security-pattern: repeating-linear-gradient(45deg, transparent, transparent 5px, rgba(0, 255, 157, 0.05) 5px, rgba(0, 255, 157, 0.05) 10px);
+--bg: #0a0a0a;
+--card: #1a1a1a;
+--accent: #00ff41;
+--danger: #ff073a;
+--warning: #ffa500;
+--text: #e0e0e0;
+--muted: #888;
+--column-bg-es: rgba(0, 255, 65, 0.08);
+--column-bg-en: rgba(255, 7, 58, 0.08);
+--cyber-grid: repeating-linear-gradient(90deg, transparent, transparent 20px, rgba(0, 255, 65, 0.1) 20px, rgba(0, 255, 65, 0.1) 21px);
 }
 
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
 body {
-    font-family: 'Share Tech Mono', monospace;
-    background-color: var(--bg);
-    background-image: 
-        url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7-7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%2300ff9d' fill-opacity='0.05' fill-rule='evenodd'/%3E%3C/svg%3E"),
-        var(--security-pattern);
-    color: var(--text);
-    padding: 20px 10px;
-    line-height: 1.6;
+font-family: 'Source Code Pro', monospace;
+background: var(--bg);
+background-image:
+url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 30m-2 0a2 2 0 1 1 4 0a2 2 0 1 1-4 0' fill='%2300ff41' fill-opacity='0.1'/%3E%3Cpath d='M10 10m-1 0a1 1 0 1 1 2 0a1 1 0 1 1-2 0' fill='%23ff073a' fill-opacity='0.1'/%3E%3Cpath d='M50 50m-1 0a1 1 0 1 1 2 0a1 1 0 1 1-2 0' fill='%23ffa500' fill-opacity='0.1'/%3E%3C/svg%3E"),
+var(--cyber-grid);
+color: var(--text);
+padding: 20px 10px;
+line-height: 1.6;
 }
 
 header {
-    text-align: center;
-    margin-bottom: 30px;
-    position: relative;
-    border: 1px solid var(--accent);
-    padding: 20px;
-    background: rgba(19, 24, 34, 0.8);
-    box-shadow: 0 0 15px rgba(0, 255, 157, 0.3);
+text-align: center;
+margin-bottom: 30px;
+position: relative;
+border: 2px solid var(--accent);
+padding: 25px;
+background: linear-gradient(45deg, rgba(26, 26, 26, 0.9), rgba(10, 10, 10, 0.9));
+box-shadow: 0 0 20px rgba(0, 255, 65, 0.3), inset 0 0 20px rgba(0, 255, 65, 0.1);
+border-radius: 5px;
 }
 
 header h1 {
-    font-family: 'Orbitron', sans-serif;
-    font-size: 1.8rem;
-    font-weight: bold;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    color: var(--accent);
-    margin-bottom: 10px;
-    text-shadow: 0 0 5px rgba(0, 255, 157, 0.5);
+font-family: 'Orbitron', monospace;
+font-size: 2rem;
+font-weight: 900;
+text-transform: uppercase;
+letter-spacing: 3px;
+color: var(--accent);
+margin-bottom: 10px;
+text-shadow: 0 0 10px rgba(0, 255, 65, 0.7);
+animation: glow 2s ease-in-out infinite alternate;
+}
+
+@keyframes glow {
+from { text-shadow: 0 0 10px rgba(0, 255, 65, 0.7); }
+to { text-shadow: 0 0 20px rgba(0, 255, 65, 1), 0 0 30px rgba(0, 255, 65, 0.5); }
 }
 
 header p {
-    color: var(--muted);
-    font-size: 0.9rem;
+color: var(--muted);
+font-size: 0.9rem;
+margin-bottom: 8px;
 }
 
-.security-banner {
-    background: var(--accent);
-    color: #000;
-    padding: 8px;
-    text-align: center;
-    font-family: 'Orbitron', sans-serif;
-    text-transform: uppercase;
-    letter-spacing: 3px;
-    font-size: 1.1rem;
-    margin: 20px 0;
-    position: relative;
-    overflow: hidden;
-    border-top: 2px solid #000;
-    border-bottom: 2px solid #000;
+.threat-level {
+background: var(--danger);
+color: #000;
+padding: 10px;
+text-align: center;
+font-family: 'Orbitron', monospace;
+text-transform: uppercase;
+letter-spacing: 2px;
+font-size: 1rem;
+margin: 20px 0;
+position: relative;
+overflow: hidden;
+border: 2px solid #000;
+animation: pulse 2s infinite;
 }
 
-.security-banner::before, .security-banner::after {
-    content: "01010101010101010101010101010101";
-    position: absolute;
-    top: 0;
-    font-size: 0.6rem;
-    letter-spacing: 0;
-    opacity: 0.7;
+@keyframes pulse {
+0% { box-shadow: 0 0 0 0 rgba(255, 7, 58, 0.7); }
+70% { box-shadow: 0 0 0 10px rgba(255, 7, 58, 0); }
+100% { box-shadow: 0 0 0 0 rgba(255, 7, 58, 0); }
 }
 
-.security-banner::before {
-    left: 10px;
+.threat-level::before, .threat-level::after {
+content: "⚠ ⚠ ⚠ ⚠ ⚠ ⚠ ⚠ ⚠ ⚠ ⚠ ⚠ ⚠ ⚠ ⚠ ⚠ ⚠";
+position: absolute;
+top: 0;
+font-size: 0.7rem;
+letter-spacing: 5px;
+opacity: 0.8;
 }
 
-.security-banner::after {
-    right: 10px;
-}
+.threat-level::before { left: 10px; }
+.threat-level::after { right: 10px; }
 
 #lang-toggle {
-    position: fixed;
-    bottom: 20px;
-    right: 20px;
-    z-index: 999;
-    background: var(--accent);
-    color: #000;
-    border: 1px solid #000;
-    border-radius: 50%;
-    width: 56px;
-    height: 56px;
-    font-size: 1.3rem;
-    box-shadow: 0 0 10px rgba(0, 255, 157, 0.7);
-    cursor: pointer;
-    transition: transform .3s;
-    font-family: 'Orbitron', sans-serif;
+position: fixed;
+bottom: 20px;
+right: 20px;
+z-index: 999;
+background: var(--accent);
+color: #000;
+border: 2px solid var(--accent);
+border-radius: 50%;
+width: 60px;
+height: 60px;
+font-size: 1.4rem;
+box-shadow: 0 0 15px rgba(0, 255, 65, 0.7);
+cursor: pointer;
+transition: all 0.3s;
+font-family: 'Orbitron', monospace;
+display: flex;
+align-items: center;
+justify-content: center;
 }
 
 #lang-toggle:hover {
-    transform: scale(1.1);
-    box-shadow: 0 0 15px rgba(0, 255, 157, 0.9);
+transform: scale(1.1);
+box-shadow: 0 0 25px rgba(0, 255, 65, 1);
+background: var(--danger);
+border-color: var(--danger);
+color: #fff;
 }
 
 .columns-container {
-    display: flex;
-    flex-direction: column;
-    gap: 25px;
-    max-width: 1400px;
-    margin: auto;
+display: flex;
+flex-direction: column;
+gap: 25px;
+max-width: 1400px;
+margin: auto;
 }
 
 .column {
-    background: var(--card);
-    border-radius: 5px;
-    padding: 15px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
-    border: 1px solid rgba(0, 255, 157, 0.3);
-    position: relative;
-    overflow: hidden;
+background: var(--card);
+border-radius: 8px;
+padding: 20px;
+box-shadow: 0 5px 20px rgba(0, 0, 0, 0.7);
+border: 1px solid rgba(0, 255, 65, 0.3);
+position: relative;
+overflow: hidden;
 }
 
 .column::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 3px;
-    background: var(--accent);
-    box-shadow: 0 0 10px var(--accent);
+content: "";
+position: absolute;
+top: 0;
+left: 0;
+right: 0;
+height: 4px;
+background: linear-gradient(90deg, var(--accent), var(--danger), var(--warning));
+box-shadow: 0 0 15px var(--accent);
 }
 
 .column-es {
-    background: var(--column-bg-es);
-    border: 1px dashed rgba(0, 255, 157, 0.5);
+background: var(--column-bg-es);
+border: 2px dashed rgba(0, 255, 65, 0.5);
 }
 
 .column-en {
-    background: var(--column-bg-en);
-    display: none;
-    border: 1px dashed rgba(0, 180, 255, 0.5);
+background: var(--column-bg-en);
+display: none;
+border: 2px dashed rgba(255, 7, 58, 0.5);
 }
 
 .show-both .column-en { display: block; }
 
 .column-header {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 15px;
-    padding-bottom: 8px;
-    border-bottom: 2px solid var(--accent);
+display: flex;
+align-items: center;
+gap: 12px;
+margin-bottom: 20px;
+padding-bottom: 10px;
+border-bottom: 2px solid var(--accent);
 }
 
 .column-header h2 {
-    font-size: 1.1rem;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    font-family: 'Orbitron', sans-serif;
-    color: var(--accent);
+font-size: 1.2rem;
+text-transform: uppercase;
+letter-spacing: 2px;
+font-family: 'Orbitron', monospace;
+color: var(--accent);
+text-shadow: 0 0 5px rgba(0, 255, 65, 0.5);
 }
 
 .news-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 15px;
+display: grid;
+grid-template-columns: 1fr;
+gap: 18px;
 }
 
 .card {
-    background: rgba(10, 14, 20, 0.7);
-    border-radius: 5px;
-    overflow: hidden;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
-    transition: .3s;
-    display: flex;
-    flex-direction: column;
-    border: 1px solid rgba(0, 255, 157, 0.2);
-    position: relative;
+background: rgba(10, 10, 10, 0.8);
+border-radius: 8px;
+overflow: hidden;
+box-shadow: 0 3px 15px rgba(0, 0, 0, 0.5);
+transition: all 0.3s;
+display: flex;
+flex-direction: column;
+border: 1px solid rgba(0, 255, 65, 0.2);
+position: relative;
 }
 
 .card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 5px 15px rgba(0, 255, 157, 0.3);
-    border: 1px solid var(--accent);
+transform: translateY(-8px);
+box-shadow: 0 8px 25px rgba(0, 255, 65, 0.3);
+border: 1px solid var(--accent);
+}
+
+.card::before {
+content: "";
+position: absolute;
+top: 0;
+left: 0;
+right: 0;
+height: 2px;
+background: linear-gradient(90deg, var(--danger), var(--warning), var(--accent));
 }
 
 .card img {
-    width: 100%;
-    height: 160px;
-    object-fit: cover;
-    filter: grayscale(0.3) sepia(0.5) hue-rotate(120deg);
-    border-bottom: 1px solid var(--accent);
+width: 100%;
+height: 180px;
+object-fit: cover;
+filter: saturate(0.8) contrast(1.2);
+border-bottom: 1px solid var(--accent);
 }
 
 .card-content {
-    padding: 12px;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
+padding: 15px;
+flex: 1;
+display: flex;
+flex-direction: column;
 }
 
 .card-content h3 {
-    font-size: 1rem;
-    line-height: 1.3;
-    margin-bottom: 6px;
-    font-family: 'Orbitron', sans-serif;
+font-size: 1rem;
+line-height: 1.4;
+margin-bottom: 8px;
+font-family: 'Orbitron', monospace;
+font-weight: 600;
+color: var(--text);
 }
 
-.authenticity-badge {
-    background: var(--accent);
-    color: #000;
-    font-size: 0.6rem;
-    padding: 2px 5px;
-    border-radius: 3px;
-    margin-left: 5px;
-    font-family: 'Share Tech Mono', monospace;
+.security-badge {
+background: linear-gradient(45deg, var(--accent), var(--warning));
+color: #000;
+font-size: 0.65rem;
+padding: 3px 6px;
+border-radius: 4px;
+margin-left: 8px;
+font-family: 'Source Code Pro', monospace;
+font-weight: 600;
+text-transform: uppercase;
+}
+
+.threat-badge {
+background: var(--danger);
+color: #fff;
+font-size: 0.65rem;
+padding: 3px 6px;
+border-radius: 4px;
+margin-left: 8px;
+font-family: 'Source Code Pro', monospace;
+font-weight: 600;
+text-transform: uppercase;
+animation: blink 1.5s infinite;
 }
 
 .source {
-    font-size: .75rem;
-    color: var(--muted);
-    margin-bottom: 6px;
+font-size: 0.8rem;
+color: var(--accent);
+margin-bottom: 8px;
+font-weight: 500;
 }
 
 .date {
-    font-size: .7rem;
-    color: var(--accent);
-    margin-bottom: 6px;
+font-size: 0.75rem;
+color: var(--warning);
+margin-bottom: 8px;
 }
 
 .description {
-    font-size: .8rem;
-    color: var(--muted);
-    margin-bottom: 8px;
-    flex-grow: 1;
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+font-size: 0.85rem;
+color: var(--muted);
+margin-bottom: 12px;
+flex-grow: 1;
+display: -webkit-box;
+-webkit-line-clamp: 3;
+-webkit-box-orient: vertical;
+overflow: hidden;
 }
 
 .card-content a {
-    margin-top: auto;
-    color: var(--accent);
-    font-weight: 600;
-    text-decoration: none;
-    font-size: .8rem;
-    text-transform: uppercase;
-    letter-spacing: 1px;
+margin-top: auto;
+color: var(--accent);
+font-weight: 600;
+text-decoration: none;
+font-size: 0.85rem;
+text-transform: uppercase;
+letter-spacing: 1px;
+transition: all 0.3s;
+border: 1px solid var(--accent);
+padding: 8px 12px;
+text-align: center;
+border-radius: 4px;
 }
 
 .card-content a:hover {
-    text-decoration: underline;
-    text-shadow: 0 0 5px rgba(0, 255, 157, 0.5);
+background: var(--accent);
+color: #000;
+text-shadow: none;
+box-shadow: 0 0 10px rgba(0, 255, 65, 0.5);
 }
 
 .loading, .error-message {
-    text-align: center;
-    padding: 40px 10px;
-    color: var(--muted);
-    font-size: .9rem;
+text-align: center;
+padding: 40px 15px;
+color: var(--muted);
+font-size: 0.9rem;
 }
 
 .load-more {
-    display: block;
-    margin: 20px auto;
-    padding: 10px 24px;
-    border: none;
-    border-radius: 3px;
-    background: var(--accent);
-    color: #000;
-    font-weight: 600;
-    cursor: pointer;
-    transition: .3s;
-    font-family: 'Orbitron', sans-serif;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    border: 1px solid #000;
+display: block;
+margin: 25px auto;
+padding: 12px 30px;
+border: 2px solid var(--accent);
+border-radius: 5px;
+background: transparent;
+color: var(--accent);
+font-weight: 600;
+cursor: pointer;
+transition: all 0.3s;
+font-family: 'Orbitron', monospace;
+text-transform: uppercase;
+letter-spacing: 1px;
 }
 
 .load-more:hover {
-    background: #00e68a;
-    box-shadow: 0 0 10px rgba(0, 255, 157, 0.7);
+background: var(--accent);
+color: #000;
+box-shadow: 0 0 15px rgba(0, 255, 65, 0.7);
+transform: translateY(-2px);
 }
 
 .load-more:disabled {
-    background: var(--muted);
-    cursor: not-allowed;
-    box-shadow: none;
+background: var(--muted);
+border-color: var(--muted);
+color: #666;
+cursor: not-allowed;
+box-shadow: none;
+transform: none;
 }
 
-.blinking-text {
-    animation: blink 2s infinite;
+.blink {
+animation: blink 1.5s infinite;
 }
 
 @keyframes blink {
-    0% { opacity: 1; }
-    50% { opacity: 0.3; }
-    100% { opacity: 1; }
+0%, 50% { opacity: 1; }
+51%, 100% { opacity: 0.3; }
 }
 
-.security-stamp {
-    position: absolute;
-    top: 20px;
-    right: 20px;
-    opacity: 0.1;
-    font-size: 2rem;
-    transform: rotate(15deg);
-    pointer-events: none;
-    z-index: 0;
-    font-family: 'Orbitron', sans-serif;
-    color: var(--accent);
+.status-indicator {
+position: absolute;
+top: 15px;
+right: 15px;
+width: 12px;
+height: 12px;
+border-radius: 50%;
+background: var(--accent);
+box-shadow: 0 0 10px var(--accent);
+animation: pulse-dot 2s infinite;
+}
+
+@keyframes pulse-dot {
+0% { transform: scale(1); opacity: 1; }
+50% { transform: scale(1.2); opacity: 0.7; }
+100% { transform: scale(1); opacity: 1; }
 }
 
 @media (min-width: 768px) {
-    body { padding: 30px 15px; }
-    .columns-container { flex-direction: row; }
-    .column { flex: 1; min-width: 300px; }
-    header h1 { font-size: 2.5rem; }
-    .column-header h2 { font-size: 1.3rem; }
-    .news-grid { grid-template-columns: repeat(2, 1fr); }
+body { padding: 30px 20px; }
+.columns-container { flex-direction: row; }
+.column { flex: 1; min-width: 350px; }
+header h1 { font-size: 2.8rem; }
+.column-header h2 { font-size: 1.4rem; }
+.news-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (min-width: 1200px) {
+.news-grid { grid-template-columns: repeat(3, 1fr); }
 }
 </style>
 </head>
 <body>
-<div class="security-stamp">SECURE</div>
+<div class="status-indicator"></div>
 
 <header>
-<h1><i class="fas fa-shield-alt"></i> Noticias sobre Cibercriminalidad y Seguridad Informática</h1>
-<p>Últimas novedades sobre hackers, malware, vulnerabilidades y ciberataques</p>
-<p style="font-size: 0.8rem; color: var(--muted); margin-top: 6px;">
-<i class="fas fa-check-circle"></i> Todas las noticias provienen de fuentes verificadas
+<h1><i class="fas fa-shield-virus"></i> CyberCrime News Hub</h1>
+<p>Centro de noticias sobre ciberseguridad, hackers y crimen informático</p>
+<p style="font-size: 0.8rem; color: var(--muted); margin-top: 8px;">
+<i class="fas fa-lock"></i> Fuentes verificadas y actualizadas en tiempo real
 </p>
 </header>
 
-<div class="security-banner blinking-text">
-HACKERS • MALWARE • VULNERABILIDADES • DARK WEB • PHISHING • RANSOMWARE
+<div class="threat-level blink">
+🚨 THREAT LEVEL: HIGH • MALWARE ALERTS • DATA BREACHES • ZERO-DAY EXPLOITS 🚨
 </div>
 
 <div id="api-status" class="loading" style="display: none;">
-<i class="fas fa-check-circle"></i> Conectado a APIs y fuentes RSS en tiempo real
+<i class="fas fa-satellite-dish"></i> Conectando a fuentes de ciberseguridad...
 </div>
 
 <div class="columns-container">
 <div class="column column-es">
-    <div class="column-header">
-        <i class="fas fa-flag"></i>
-        <h2>Noticias en Español</h2>
-    </div>
-    <div id="news-es" class="news-grid">
-        <div class="loading"><i class="fas fa-spinner fa-spin"></i> Cargando noticias de seguridad…</div>
-    </div>
+<div class="column-header">
+<i class="fas fa-flag"></i>
+<h2>Ciberseguridad en Español</h2>
+</div>
+<div id="news-es" class="news-grid">
+<div class="loading"><i class="fas fa-spinner fa-spin"></i> Analizando amenazas...</div>
+</div>
 </div>
 
 <div class="column column-en">
-    <div class="column-header">
-        <i class="fas fa-flag-usa"></i>
-        <h2>News in English</h2>
-    </div>
-    <div id="news-en" class="news-grid">
-        <div class="loading"><i class="fas fa-spinner fa-spin"></i> Loading security news…</div>
-    </div>
+<div class="column-header">
+<i class="fas fa-flag-usa"></i>
+<h2>Cybersecurity News</h2>
+</div>
+<div id="news-en" class="news-grid">
+<div class="loading"><i class="fas fa-spinner fa-spin"></i> Scanning for threats...</div>
 </div>
 </div>
-<button id="load-more" class="load-more">Cargar más noticias</button>
+</div>
+
+<button id="load-more" class="load-more">Cargar más alertas de seguridad</button>
 <button id="lang-toggle" title="Cambiar idioma">
-    <i class="fas fa-language"></i>
+<i class="fas fa-language"></i>
 </button>
 
 <script>
@@ -389,39 +455,50 @@ const API_KEYS = {
 
 const CORS_PROXY = 'https://corsproxy.io/?';
 
-// ===== FUENTES RSS DE CIBERSEGURIDAD =====
+// ===== FUENTES RSS ESPECIALIZADAS EN CIBERSEGURIDAD =====
 const RSS_FEEDS_ES = [
+    { url: 'https://feeds.feedburner.com/eset/blog', name: 'WeLiveSecurity (ESET España)' },
     { url: 'https://www.redeszone.net/feed/', name: 'RedesZone' },
     { url: 'https://www.hispasec.com/rss/press.xml', name: 'Hispasec' },
-    { url: 'https://www.incibe.es/rss/feed/avisos-seguridad', name: 'INCIBE-CERT' },
-    { url: 'https://securityartwork.es/feed/', name: 'Security Art Work' },
-    { url: 'https://www.welivesecurity.com/es/feed/', name: 'WeLiveSecurity ES' }
+    { url: 'https://www.incibe.es/rss/feed/avisos-seguridad', name: 'INCIBE-CERT (España)' },
+    { url: 'https://securityartwork.es/feed/', name: 'Security Art Work' }
 ];
 
 const RSS_FEEDS_EN = [
     { url: 'https://feeds.feedburner.com/TheHackersNews', name: 'The Hacker News' },
     { url: 'https://krebsonsecurity.com/feed/', name: 'Krebs on Security' },
+    { url: 'https://grahamcluley.com/feed/', name: 'Graham Cluley' },
     { url: 'https://www.schneier.com/feed/atom/', name: 'Schneier on Security' },
+    { url: 'http://www.darkreading.com/rss/all.xml', name: 'Dark Reading' },
     { url: 'https://threatpost.com/feed/', name: 'Threatpost' },
-    { url: 'https://blog.malwarebytes.com/feed/', name: 'Malwarebytes Labs' },
-    { url: 'https://www.darkreading.com/rss.xml', name: 'Dark Reading' },
-    { url: 'https://www.bleepingcomputer.com/feed/', name: 'BleepingComputer' },
+    { url: 'https://securityaffairs.co/wordpress/feed', name: 'Security Affairs' },
+    { url: 'https://www.hackread.com/feed', name: 'HackRead' },
     { url: 'https://therecord.media/feed/', name: 'The Record' },
-    { url: 'https://www.securityweek.com/rss', name: 'SecurityWeek' },
-    { url: 'https://www.csoonline.com/index.rss', name: 'CSO Online' }
+    { url: 'https://securelist.com/feed/', name: 'Securelist (Kaspersky)' },
+    { url: 'http://blog.malwarebytes.org/feed/', name: 'Malwarebytes Labs' },
+    { url: 'https://research.checkpoint.com/feed', name: 'Check Point Research' },
+    { url: 'https://www.us-cert.gov/ncas/alerts.xml', name: 'CISA Alerts (EE.UU.)' },
+    { url: 'http://feeds.feedburner.com/HaveIBeenPwnedLatestBreaches', name: 'Have I Been Pwned' },
+    { url: 'http://feeds.feedburner.com/OfficeOfInadequateSecurity', name: 'DataBreaches.net' },
+    { url: 'https://www.securityweek.com/category/data-breaches/feed/', name: 'SecurityWeek - Data Breaches' },
+    { url: 'https://darknetlive.com/index.xml', name: 'DarknetLive' },
+    { url: 'https://nvd.nist.gov/feeds/xml/cve/misc/nvd-rss.xml', name: 'NVD (NIST)' }
 ];
 
-const articlesPerPage = 12;
-const securityKeywords = [
-    'hackers', 'hacking', 'ciberataque', 'cyberattack', 'malware', 'ransomware', 'phishing',
-    'vulnerabilidad', 'vulnerability', 'seguridad informática', 'cybersecurity', 'cibercrimen',
-    'cybercrime', 'dark web', 'deep web', 'robo de datos', 'data breach', 'virus informático',
-    'computer virus', 'troyano', 'trojan', 'spyware', 'software espía', 'keylogger', 'ransom',
-    'secuestro de datos', 'DDoS', 'ataque distribuido', 'distributed attack', 'exploit', 'zero-day',
-    'día cero', 'pentesting', 'pruebas de penetración', 'phishing', 'suplantación identidad',
-    'identity theft', 'tarjeta de crédito', 'credit card', 'fraude', 'fraud', 'stuxnet', 'wannacry',
-    'petya', 'notpetya', 'botnet', 'criptografía', 'cryptography', 'encriptación', 'encryption',
-    'desencriptación', 'decryption', 'hackeo', 'ciberseguridad', 'infosec', 'information security'
+// =============================
+
+const articlesPerPage = 15;
+const cyberKeywords = [
+    'hack','hacker','malware','ransomware','phishing','cybersecurity','ciberseguridad',
+    'data breach','brecha de datos','vulnerability','vulnerabilidad','exploit','zero-day',
+    'trojan','troiano','spyware','software espía','ddos','botnet','dark web','web oscura',
+    'cybercrime','crimen informático','virus','gusano','worm','backdoor','rootkit',
+    'social engineering','ingeniería social','identity theft','robo de identidad',
+    'cyber attack','ataque cibernético','security breach','brecha de seguridad',
+    'penetration testing','pentesting','firewall','antivirus','encryption','cifrado',
+    'bitcoin','cryptocurrency','criptomoneda','blockchain','scam','estafa',
+    'fraud','fraude','financial crime','crimen financiero','election','electoral',
+    'voting','votación','manipulation','manipulación'
 ];
 
 /* ===== REFERENCIAS DOM ===== */
@@ -443,11 +520,9 @@ function normalizeTitle(title) {
 }
 
 function getImageUrl(article, item) {
-    // Prioridad para imágenes de APIs
     if (article.urlToImage || article.image || article.image_url) {
         return article.urlToImage || article.image || article.image_url;
     }
-    // Buscar en contenido de RSS
     if (item) {
         const content = item.querySelector("content")?.textContent || item.querySelector("description")?.textContent || '';
         const imgMatch = content.match(/<img[^>]+src="([^">]+)"/);
@@ -455,42 +530,63 @@ function getImageUrl(article, item) {
             return imgMatch[1];
         }
     }
-    // Fallback temático
-    return 'https://images.unsplash.com/photo-1563013544-824ae1b704d3?w=400&h=250&fit=crop&auto=format&q=80';
+    // Imágenes relacionadas con ciberseguridad
+    const cyberImages = [
+        'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=400&h=250&fit=crop&auto=format&q=80',
+        'https://images.unsplash.com/photo-1563206767-5b18f218e8de?w=400&h=250&fit=crop&auto=format&q=80',
+        'https://images.unsplash.com/photo-1518709268805-4e9042af2176?w=400&h=250&fit=crop&auto=format&q=80'
+    ];
+    return cyberImages[Math.floor(Math.random() * cyberImages.length)];
 }
 
 function extractDescription(item) {
     const content = item.querySelector("description")?.textContent || item.querySelector("content")?.textContent || '';
-    // Limpiar HTML y acortar
     const div = document.createElement('div');
     div.innerHTML = content;
     return div.textContent.trim().substring(0, 200) + (div.textContent.length > 200 ? '...' : '');
+}
+
+function isCyberSecurityRelated(title, description) {
+    const text = (title + ' ' + description).toLowerCase();
+    return cyberKeywords.some(keyword => text.includes(keyword.toLowerCase()));
+}
+
+function getThreatLevel(title, description) {
+    const text = (title + ' ' + description).toLowerCase();
+    const highThreat = ['ransomware', 'zero-day', 'breach', 'attack', 'exploit', 'malware', 'trojan'];
+    const criticalThreat = ['nuclear', 'infrastructure', 'government', 'election', 'power grid'];
+    
+    if (criticalThreat.some(word => text.includes(word))) return 'critical';
+    if (highThreat.some(word => text.includes(word))) return 'high';
+    return 'medium';
 }
 
 /* ===== LLAMADAS A FUENTES ===== */
 async function fetchFromGNews(lang) {
     try {
         const query = lang === 'es'
-        ? 'hackers OR ciberataque OR malware OR ransomware OR "seguridad informática"'
-        : 'hackers OR cyberattack OR malware OR ransomware OR cybersecurity';
-        const url = `https://gnews.io/api/v4/search?q=${encodeURIComponent(query)}&lang=${lang}&max=20&apikey=${API_KEYS.GNEWS}`;
+        ? 'ciberseguridad OR malware OR hacker OR "ataque cibernético" OR ransomware'
+        : 'cybersecurity OR malware OR hacker OR "cyber attack" OR ransomware OR "data breach"';
+        const url = `https://gnews.io/api/v4/search?q=${encodeURIComponent(query)}&lang=${lang}&max=25&apikey=${API_KEYS.GNEWS}`;
         const res = await fetch(url);
         if (!res.ok) throw new Error(`GNews failed: ${res.status}`);
         const data = await res.json();
-        return (data.articles || []).map(a => ({ ...a, urlToImage: getImageUrl(a) }));
+        return (data.articles || [])
+            .filter(a => isCyberSecurityRelated(a.title, a.description || ''))
+            .map(a => ({ ...a, urlToImage: getImageUrl(a) }));
     } catch(e) { console.error(e); return []; }
 }
 
 async function fetchFromNewsAPI(lang) {
     try {
-        const query = lang === 'es' 
-        ? 'hackers OR ciberataque OR malware' 
-        : 'hackers OR cyberattack OR malware';
-        const target = `https://newsapi.org/v2/everything?q=${encodeURIComponent(query)}&language=${lang}&sortBy=publishedAt&pageSize=20&apiKey=${API_KEYS.NEWSAPI}`;
+        const query = lang === 'es' ? 'ciberseguridad OR malware OR hacker' : 'cybersecurity OR malware OR hacker OR "data breach"';
+        const target = `https://newsapi.org/v2/everything?q=${encodeURIComponent(query)}&language=${lang}&sortBy=publishedAt&pageSize=25&apiKey=${API_KEYS.NEWSAPI}`;
         const res = await fetch(CORS_PROXY + encodeURIComponent(target));
         if (!res.ok) throw new Error(`NewsAPI failed: ${res.status}`);
         const data = await res.json();
-        return (data.articles || []).map(a => ({ ...a, urlToImage: getImageUrl(a) }));
+        return (data.articles || [])
+            .filter(a => isCyberSecurityRelated(a.title, a.description || ''))
+            .map(a => ({ ...a, urlToImage: getImageUrl(a) }));
     } catch(e) { console.error(e); return []; }
 }
 
@@ -509,17 +605,18 @@ async function fetchFromRSS(feed) {
             const title = item.querySelector("title")?.textContent || 'Sin título';
             const link = item.querySelector("link")?.getAttribute('href') || item.querySelector("link")?.textContent || '';
             const pubDate = item.querySelector("pubDate")?.textContent || item.querySelector("published")?.textContent || new Date().toISOString();
+            const description = extractDescription(item);
 
             const article = {
                 title: title,
                 url: link,
                 publishedAt: new Date(pubDate).toISOString(),
-                description: extractDescription(item),
+                description: description,
                 source: { name: feed.name }
             };
             article.urlToImage = getImageUrl({}, item);
             return article;
-        });
+        }).filter(article => isCyberSecurityRelated(article.title, article.description));
     } catch (e) {
         console.error(`Error fetching from ${feed.name}:`, e);
         return [];
@@ -563,16 +660,22 @@ function renderArticles(articles, container, lang) {
         card.className = 'card';
         const date = new Date(art.publishedAt).toLocaleDateString(lang === 'es' ? 'es-ES' : 'en-US',
         { year: 'numeric', month: 'long', day: 'numeric' });
-        const fallback = 'https://images.unsplash.com/photo-1563013544-824ae1b704d3?w=400&h=250&fit=crop&auto=format&q=80';
+        
+        const threatLevel = getThreatLevel(art.title, art.description || '');
+        const badge = threatLevel === 'critical' || threatLevel === 'high' 
+            ? `<span class="threat-badge">⚠ ${threatLevel.toUpperCase()}</span>`
+            : `<span class="security-badge">🔒 VERIFIED</span>`;
 
         card.innerHTML = `
-            <img src="${art.urlToImage || fallback}" alt="${art.title}" loading="lazy" onerror="this.src='${fallback}'">
+            <img src="${art.urlToImage}" alt="${art.title}" loading="lazy" onerror="this.src='${getImageUrl({})}'">
             <div class="card-content">
-                <span class="date">${date}</span>
-                <h3>${art.title} <span class="authenticity-badge">✓ Verificada</span></h3>
-                <div class="source"><i class="fas fa-newspaper"></i> ${art.source.name || 'Unknown'}</div>
+                <span class="date"><i class="fas fa-clock"></i> ${date}</span>
+                <h3>${art.title} ${badge}</h3>
+                <div class="source"><i class="fas fa-shield-alt"></i> ${art.source.name || 'Unknown'}</div>
                 ${art.description ? `<div class="description">${art.description}</div>` : ''}
-                <a href="${art.url}" target="_blank" rel="noopener noreferrer">${lang === 'es' ? 'Leer más →' : 'Read more →'}</a>
+                <a href="${art.url}" target="_blank" rel="noopener noreferrer">
+                    <i class="fas fa-external-link-alt"></i> ${lang === 'es' ? 'ANALIZAR AMENAZA' : 'ANALYZE THREAT'}
+                </a>
             </div>
         `;
         fragment.appendChild(card);
@@ -582,8 +685,8 @@ function renderArticles(articles, container, lang) {
 
     if (container.children.length === 0 && !isLoading) {
         container.innerHTML = `<div class="error-message">
-            <i class="fas fa-exclamation-circle"></i>
-            ${lang === 'es' ? 'No se encontraron noticias nuevas.' : 'No new news found.'}
+            <i class="fas fa-exclamation-triangle"></i>
+            ${lang === 'es' ? 'No se encontraron nuevas amenazas.' : 'No new threats detected.'}
         </div>`;
     }
 }
@@ -593,7 +696,7 @@ async function loadAndShowArticles(isInitialLoad = false) {
     if (isLoading) return;
     isLoading = true;
     loadMoreBtn.disabled = true;
-    loadMoreBtn.textContent = 'Cargando…';
+    loadMoreBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Escaneando...';
 
     if (isInitialLoad) {
         apiStatus.style.display = 'block';
@@ -602,8 +705,8 @@ async function loadAndShowArticles(isInitialLoad = false) {
     try {
         if (isInitialLoad) {
             currentPage = 1;
-            newsEsContainer.innerHTML = '<div class="loading"><i class="fas fa-spinner fa-spin"></i> Cargando noticias de seguridad…</div>';
-            newsEnContainer.innerHTML = '<div class="loading"><i class="fas fa-spinner fa-spin"></i> Loading security news…</div>';
+            newsEsContainer.innerHTML = '<div class="loading"><i class="fas fa-spinner fa-spin"></i> Analizando amenazas...</div>';
+            newsEnContainer.innerHTML = '<div class="loading"><i class="fas fa-spinner fa-spin"></i> Scanning for threats...</div>';
             
             const [fetchedEs, fetchedEn] = await Promise.all([fetchNews('es'), fetchNews('en')]);
 
@@ -645,17 +748,22 @@ async function loadAndShowArticles(isInitialLoad = false) {
         if (hasMore) {
             currentPage++;
             loadMoreBtn.disabled = false;
-            loadMoreBtn.textContent = 'Cargar más noticias';
+            loadMoreBtn.textContent = 'Cargar más alertas de seguridad';
             loadMoreBtn.style.display = 'block';
         } else {
             loadMoreBtn.style.display = 'none';
         }
     } catch (err) {
         console.error(err);
-        newsEsContainer.innerHTML = '<div class="error-message"><i class="fas fa-exclamation-triangle"></i> Error al conectar.</div>';
-        newsEnContainer.innerHTML = '<div class="error-message"><i class="fas fa-exclamation-triangle"></i> Connection error.</div>';
+        newsEsContainer.innerHTML = '<div class="error-message"><i class="fas fa-exclamation-triangle"></i> Error de conexión segura.</div>';
+        newsEnContainer.innerHTML = '<div class="error-message"><i class="fas fa-exclamation-triangle"></i> Secure connection error.</div>';
     } finally {
         isLoading = false;
+        if (isInitialLoad) {
+            setTimeout(() => {
+                apiStatus.style.display = 'none';
+            }, 2000);
+        }
     }
 }
 
@@ -673,18 +781,49 @@ toggleBtn.addEventListener('click', () => {
         document.querySelector('.column-es').style.display = 'none';
         document.querySelector('.column-en').style.display = 'block';
         currentMode = 'en';
+        loadMoreBtn.textContent = 'Load more security alerts';
     } else if (currentMode === 'en') {
         container.classList.add('show-both');
         document.querySelector('.column-es').style.display = 'block';
         document.querySelector('.column-en').style.display = 'block';
         currentMode = 'both';
+        loadMoreBtn.textContent = 'Cargar más alertas de seguridad';
     } else {
         container.classList.remove('show-both');
         document.querySelector('.column-es').style.display = 'block';
         document.querySelector('.column-en').style.display = 'none';
         currentMode = 'es';
+        loadMoreBtn.textContent = 'Cargar más alertas de seguridad';
     }
 });
+
+/* ===== EFECTOS ADICIONALES ===== */
+// Actualización automática cada 5 minutos
+setInterval(() => {
+    if (!isLoading) {
+        console.log('Auto-refreshing cybersecurity feeds...');
+        loadAndShowArticles(true);
+    }
+}, 300000); // 5 minutos
+
+// Efecto de typing en el título
+function typeEffect() {
+    const title = document.querySelector('header h1');
+    const originalText = title.textContent;
+    title.textContent = '';
+    
+    let i = 0;
+    const timer = setInterval(() => {
+        title.textContent += originalText[i];
+        i++;
+        if (i >= originalText.length) {
+            clearInterval(timer);
+        }
+    }, 100);
+}
+
+// Ejecutar efecto de typing al cargar
+setTimeout(typeEffect, 1000);
 </script>
 </body>
 </html>
