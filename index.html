@@ -561,6 +561,43 @@ function getThreatLevel(title, description) {
     return 'medium';
 }
 
+/* ===== NUEVA FUNCIÓN PARA DIVERSIFICAR FUENTES ===== */
+function diversifyArticles(articles) {
+    if (!articles || articles.length === 0) return [];
+
+    // 1. Agrupar artículos por nombre de la fuente
+    const articlesBySource = articles.reduce((acc, article) => {
+        const sourceName = article.source.name || 'Unknown';
+        if (!acc[sourceName]) {
+            acc[sourceName] = [];
+        }
+        acc[sourceName].push(article);
+        return acc;
+    }, {});
+
+    const diversified = [];
+    const sourceNames = Object.keys(articlesBySource);
+    let articleIndex = 0;
+    let sourcesStillHaveArticles = true;
+
+    // 2. Intercalar los artículos en modo "round-robin"
+    while (sourcesStillHaveArticles) {
+        sourcesStillHaveArticles = false;
+        for (const sourceName of sourceNames) {
+            // Si la fuente actual todavía tiene un artículo en este índice...
+            if (articlesBySource[sourceName][articleIndex]) {
+                // ...añádelo a la lista diversificada.
+                diversified.push(articlesBySource[sourceName][articleIndex]);
+                sourcesStillHaveArticles = true; // Marcamos que debemos seguir iterando
+            }
+        }
+        articleIndex++; // Pasamos a la siguiente "fila" de artículos
+    }
+
+    return diversified;
+}
+
+
 /* ===== LLAMADAS A FUENTES ===== */
 async function fetchFromGNews(lang) {
     try {
@@ -730,6 +767,11 @@ async function loadAndShowArticles(isInitialLoad = false) {
                 return false;
             });
             
+            // ===== APLICAR LA DIVERSIFICACIÓN AQUÍ =====
+            uniqueArticlesEs = diversifyArticles(uniqueArticlesEs);
+            uniqueArticlesEn = diversifyArticles(uniqueArticlesEn);
+            // ============================================
+
             newsEsContainer.innerHTML = '';
             newsEnContainer.innerHTML = '';
         }
