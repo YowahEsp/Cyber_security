@@ -319,6 +319,37 @@ text-shadow: none;
 box-shadow: 0 0 10px rgba(0, 255, 65, 0.5);
 }
 
+/* ===== NUEVO ESTILO PARA EL BOTÓN DE TRADUCCIÓN ===== */
+.translate-btn {
+    background-color: transparent;
+    border: 1px solid var(--warning);
+    color: var(--warning);
+    padding: 6px 10px;
+    font-size: 0.75rem;
+    font-family: 'Orbitron', monospace;
+    cursor: pointer;
+    margin-top: 10px;
+    margin-bottom: 10px;
+    align-self: flex-start;
+    transition: all 0.3s;
+    text-transform: uppercase;
+}
+
+.translate-btn:hover {
+    background-color: var(--warning);
+    color: #000;
+    box-shadow: 0 0 10px rgba(255, 165, 0, 0.5);
+}
+
+.translate-btn:disabled {
+    border-color: var(--muted);
+    color: var(--muted);
+    cursor: not-allowed;
+    background-color: transparent;
+    box-shadow: none;
+}
+/* ======================================================= */
+
 .loading, .error-message {
 text-align: center;
 padding: 40px 15px;
@@ -530,7 +561,6 @@ function getImageUrl(article, item) {
             return imgMatch[1];
         }
     }
-    // Imágenes relacionadas con ciberseguridad
     const cyberImages = [
         'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=400&h=250&fit=crop&auto=format&q=80',
         'https://images.unsplash.com/photo-1563206767-5b18f218e8de?w=400&h=250&fit=crop&auto=format&q=80',
@@ -547,12 +577,12 @@ function extractDescription(item) {
 }
 
 function isCyberSecurityRelated(title, description) {
-    const text = (title + ' ' + description).toLowerCase();
+    const text = (title + ' ' + (description || '')).toLowerCase();
     return cyberKeywords.some(keyword => text.includes(keyword.toLowerCase()));
 }
 
 function getThreatLevel(title, description) {
-    const text = (title + ' ' + description).toLowerCase();
+    const text = (title + ' ' + (description || '')).toLowerCase();
     const highThreat = ['ransomware', 'zero-day', 'breach', 'attack', 'exploit', 'malware', 'trojan'];
     const criticalThreat = ['nuclear', 'infrastructure', 'government', 'election', 'power grid'];
     
@@ -561,11 +591,8 @@ function getThreatLevel(title, description) {
     return 'medium';
 }
 
-/* ===== NUEVA FUNCIÓN PARA DIVERSIFICAR FUENTES ===== */
 function diversifyArticles(articles) {
     if (!articles || articles.length === 0) return [];
-
-    // 1. Agrupar artículos por nombre de la fuente
     const articlesBySource = articles.reduce((acc, article) => {
         const sourceName = article.source.name || 'Unknown';
         if (!acc[sourceName]) {
@@ -580,23 +607,18 @@ function diversifyArticles(articles) {
     let articleIndex = 0;
     let sourcesStillHaveArticles = true;
 
-    // 2. Intercalar los artículos en modo "round-robin"
     while (sourcesStillHaveArticles) {
         sourcesStillHaveArticles = false;
         for (const sourceName of sourceNames) {
-            // Si la fuente actual todavía tiene un artículo en este índice...
             if (articlesBySource[sourceName][articleIndex]) {
-                // ...añádelo a la lista diversificada.
                 diversified.push(articlesBySource[sourceName][articleIndex]);
-                sourcesStillHaveArticles = true; // Marcamos que debemos seguir iterando
+                sourcesStillHaveArticles = true;
             }
         }
-        articleIndex++; // Pasamos a la siguiente "fila" de artículos
+        articleIndex++;
     }
-
     return diversified;
 }
-
 
 /* ===== LLAMADAS A FUENTES ===== */
 async function fetchFromGNews(lang) {
@@ -609,7 +631,7 @@ async function fetchFromGNews(lang) {
         if (!res.ok) throw new Error(`GNews failed: ${res.status}`);
         const data = await res.json();
         return (data.articles || [])
-            .filter(a => isCyberSecurityRelated(a.title, a.description || ''))
+            .filter(a => isCyberSecurityRelated(a.title, a.description))
             .map(a => ({ ...a, urlToImage: getImageUrl(a) }));
     } catch(e) { console.error(e); return []; }
 }
@@ -622,7 +644,7 @@ async function fetchFromNewsAPI(lang) {
         if (!res.ok) throw new Error(`NewsAPI failed: ${res.status}`);
         const data = await res.json();
         return (data.articles || [])
-            .filter(a => isCyberSecurityRelated(a.title, a.description || ''))
+            .filter(a => isCyberSecurityRelated(a.title, a.description))
             .map(a => ({ ...a, urlToImage: getImageUrl(a) }));
     } catch(e) { console.error(e); return []; }
 }
@@ -698,10 +720,20 @@ function renderArticles(articles, container, lang) {
         const date = new Date(art.publishedAt).toLocaleDateString(lang === 'es' ? 'es-ES' : 'en-US',
         { year: 'numeric', month: 'long', day: 'numeric' });
         
-        const threatLevel = getThreatLevel(art.title, art.description || '');
+        const threatLevel = getThreatLevel(art.title, art.description);
         const badge = threatLevel === 'critical' || threatLevel === 'high' 
             ? `<span class="threat-badge">⚠ ${threatLevel.toUpperCase()}</span>`
             : `<span class="security-badge">🔒 VERIFIED</span>`;
+
+        // ===== MODIFICACIÓN: Añadir botón de traducción para noticias en inglés =====
+        const translateButtonHtml = lang === 'en' ? `
+            <button class="translate-btn"
+                    data-title="${art.title.replace(/"/g, '&quot;')}"
+                    data-desc="${(art.description || '').replace(/"/g, '&quot;')}">
+                <i class="fas fa-language"></i> Traducir
+            </button>
+        ` : '';
+        // =========================================================================
 
         card.innerHTML = `
             <img src="${art.urlToImage}" alt="${art.title}" loading="lazy" onerror="this.src='${getImageUrl({})}'">
@@ -710,6 +742,7 @@ function renderArticles(articles, container, lang) {
                 <h3>${art.title} ${badge}</h3>
                 <div class="source"><i class="fas fa-shield-alt"></i> ${art.source.name || 'Unknown'}</div>
                 ${art.description ? `<div class="description">${art.description}</div>` : ''}
+                ${translateButtonHtml}
                 <a href="${art.url}" target="_blank" rel="noopener noreferrer">
                     <i class="fas fa-external-link-alt"></i> ${lang === 'es' ? 'ANALIZAR AMENAZA' : 'ANALYZE THREAT'}
                 </a>
@@ -767,10 +800,8 @@ async function loadAndShowArticles(isInitialLoad = false) {
                 return false;
             });
             
-            // ===== APLICAR LA DIVERSIFICACIÓN AQUÍ =====
             uniqueArticlesEs = diversifyArticles(uniqueArticlesEs);
             uniqueArticlesEn = diversifyArticles(uniqueArticlesEn);
-            // ============================================
 
             newsEsContainer.innerHTML = '';
             newsEnContainer.innerHTML = '';
@@ -809,6 +840,65 @@ async function loadAndShowArticles(isInitialLoad = false) {
     }
 }
 
+
+/* ===== NUEVA FUNCIONALIDAD DE TRADUCCIÓN ===== */
+async function handleTranslation(event) {
+    if (!event.target.classList.contains('translate-btn')) return;
+
+    const btn = event.target;
+    const card = btn.closest('.card');
+    const titleEl = card.querySelector('h3');
+    const descEl = card.querySelector('.description');
+
+    const originalTitle = btn.dataset.title;
+    const originalDesc = btn.dataset.desc;
+
+    if (!originalTitle && !originalDesc) return;
+
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Traduciendo...';
+
+    // Guardar el badge original antes de sobreescribir el título
+    const badgeEl = titleEl.querySelector('.threat-badge, .security-badge');
+    const badgeHtml = badgeEl ? badgeEl.outerHTML : '';
+
+    try {
+        const combinedText = `${originalTitle} ||| ${originalDesc}`;
+        const apiUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(combinedText)}&langpair=en|es`;
+        
+        const response = await fetch(apiUrl);
+        if (!response.ok) throw new Error('Translation API response not OK');
+        
+        const data = await response.json();
+        
+        if (data.responseData && data.responseData.translatedText) {
+            const [translatedTitle, translatedDesc] = data.responseData.translatedText.split(' ||| ');
+            
+            if (titleEl && translatedTitle) {
+                // Restaurar el título con el badge
+                titleEl.innerHTML = `${translatedTitle.trim()} ${badgeHtml}`;
+            }
+            if (descEl && translatedDesc) {
+                descEl.textContent = translatedDesc.trim();
+            }
+            btn.innerHTML = '<i class="fas fa-check"></i> Traducido';
+        } else {
+            throw new Error('Invalid translation data received');
+        }
+    } catch (error) {
+        console.error('Translation failed:', error);
+        btn.innerHTML = '<i class="fas fa-exclamation-circle"></i> Error';
+        setTimeout(() => {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-language"></i> Traducir';
+        }, 3000);
+    }
+}
+
+newsEnContainer.addEventListener('click', handleTranslation);
+// ==============================================
+
+
 loadMoreBtn.addEventListener('click', () => loadAndShowArticles(false));
 loadAndShowArticles(true);
 
@@ -840,23 +930,24 @@ toggleBtn.addEventListener('click', () => {
 });
 
 /* ===== EFECTOS ADICIONALES ===== */
-// Actualización automática cada 5 minutos
 setInterval(() => {
     if (!isLoading) {
         console.log('Auto-refreshing cybersecurity feeds...');
         loadAndShowArticles(true);
     }
-}, 300000); // 5 minutos
+}, 300000);
 
-// Efecto de typing en el título
 function typeEffect() {
     const title = document.querySelector('header h1');
+    if (!title) return;
     const originalText = title.textContent;
     title.textContent = '';
     
     let i = 0;
     const timer = setInterval(() => {
-        title.textContent += originalText[i];
+        if(originalText[i]) {
+            title.textContent += originalText[i];
+        }
         i++;
         if (i >= originalText.length) {
             clearInterval(timer);
@@ -864,7 +955,6 @@ function typeEffect() {
     }, 100);
 }
 
-// Ejecutar efecto de typing al cargar
 setTimeout(typeEffect, 1000);
 </script>
 </body>
