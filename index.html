@@ -478,21 +478,15 @@ header h1 { font-size: 2.8rem; }
 
 <script>
 /* ===== CONFIGURACIÓN DE APIS Y FUENTES ===== */
-const API_KEYS = {
-    GNEWS: '42dd93284a0abf72a9a646d3b4a9c33e',
-    NEWSAPI: 'aaf83dcbd8694668ad89247b959db678',
-    NEWSDATA: 'pub_a6e9ca27cc1644bf9a1cff0b8686b3eb'
-};
+const PROXY = 'https://noticias-proxy.esperance.workers.dev';
 
-const CORS_PROXY = 'https://corsproxy.io/?';
-
-// ===== FUENTES RSS ESPECIALIZADAS EN CIBERSEGURIDAD =====
+// ===== FUENTES RSS (verificadas 18-09-2026) =====
 const RSS_FEEDS_ES = [
-    { url: 'https://feeds.feedburner.com/eset/blog', name: 'WeLiveSecurity (ESET España)' },
+    { url: 'https://www.welivesecurity.com/en/rss/feed/', name: 'WeLiveSecurity (ESET)' },
     { url: 'https://www.redeszone.net/feed/', name: 'RedesZone' },
-    { url: 'https://www.hispasec.com/rss/press.xml', name: 'Hispasec' },
-    { url: 'https://www.incibe.es/rss/feed/avisos-seguridad', name: 'INCIBE-CERT (España)' },
-    { url: 'https://securityartwork.es/feed/', name: 'Security Art Work' }
+    { url: 'https://securityartwork.es/feed/', name: 'Security Art Work' },
+    { url: 'https://unaaldia.hispasec.com/feed', name: 'Una al día (Hispasec)' },
+    { url: 'https://feeds.feedburner.com/NoticiasSeguridadInformatica', name: 'Segu-Info' }
 ];
 
 const RSS_FEEDS_EN = [
@@ -500,20 +494,26 @@ const RSS_FEEDS_EN = [
     { url: 'https://krebsonsecurity.com/feed/', name: 'Krebs on Security' },
     { url: 'https://grahamcluley.com/feed/', name: 'Graham Cluley' },
     { url: 'https://www.schneier.com/feed/atom/', name: 'Schneier on Security' },
-    { url: 'http://www.darkreading.com/rss/all.xml', name: 'Dark Reading' },
-    { url: 'https://threatpost.com/feed/', name: 'Threatpost' },
-    { url: 'https://securityaffairs.co/wordpress/feed', name: 'Security Affairs' },
+    { url: 'https://www.darkreading.com/rss.xml', name: 'Dark Reading' },
+    { url: 'https://securityaffairs.com/feed', name: 'Security Affairs' },
     { url: 'https://www.hackread.com/feed', name: 'HackRead' },
     { url: 'https://therecord.media/feed/', name: 'The Record' },
     { url: 'https://securelist.com/feed/', name: 'Securelist (Kaspersky)' },
-    { url: 'http://blog.malwarebytes.org/feed/', name: 'Malwarebytes Labs' },
+    { url: 'https://www.malwarebytes.com/blog/feed/index.xml', name: 'Malwarebytes Labs' },
     { url: 'https://research.checkpoint.com/feed', name: 'Check Point Research' },
-    { url: 'https://www.us-cert.gov/ncas/alerts.xml', name: 'CISA Alerts (EE.UU.)' },
-    { url: 'http://feeds.feedburner.com/HaveIBeenPwnedLatestBreaches', name: 'Have I Been Pwned' },
-    { url: 'http://feeds.feedburner.com/OfficeOfInadequateSecurity', name: 'DataBreaches.net' },
-    { url: 'https://www.securityweek.com/category/data-breaches/feed/', name: 'SecurityWeek - Data Breaches' },
-    { url: 'https://darknetlive.com/index.xml', name: 'DarknetLive' },
-    { url: 'https://nvd.nist.gov/feeds/xml/cve/misc/nvd-rss.xml', name: 'NVD (NIST)' }
+    { url: 'https://isc.sans.edu/rssfeed_full.xml', name: 'SANS Internet Storm Center' },
+    { url: 'https://www.cisa.gov/cybersecurity-advisories/all.xml', name: 'CISA' },
+    { url: 'https://cert.europa.eu/publications/security-advisories-rss', name: 'CERT-EU' },
+    { url: 'https://www.sentinelone.com/labs/feed/', name: 'SentinelLabs' },
+    { url: 'https://news.sophos.com/en-us/category/threat-research/feed/', name: 'Sophos Research' },
+    { url: 'https://www.huntress.com/blog/rss.xml', name: 'Huntress' },
+    { url: 'https://unit42.paloaltonetworks.com/feed/', name: 'Unit 42' },
+    { url: 'https://blog.talosintelligence.com/rss/', name: 'Cisco Talos' },
+    { url: 'https://www.zerodayinitiative.com/rss/published/', name: 'Zero Day Initiative' },
+    { url: 'https://www.elastic.co/security-labs/rss/feed.xml', name: 'Elastic Security Labs' },
+    { url: 'https://www.securityweek.com/feed/', name: 'SecurityWeek' },
+    { url: 'https://databreaches.net/feed/', name: 'DataBreaches.net' },
+    { url: 'https://us-cert.cisa.gov/ncas/current-activity.xml', name: 'CISA Current Activity' }
 ];
 
 // =============================
@@ -626,8 +626,7 @@ async function fetchFromGNews(lang) {
         const query = lang === 'es'
         ? 'ciberseguridad OR malware OR hacker OR "ataque cibernético" OR ransomware'
         : 'cybersecurity OR malware OR hacker OR "cyber attack" OR ransomware OR "data breach"';
-        const url = `https://gnews.io/api/v4/search?q=${encodeURIComponent(query)}&lang=${lang}&max=25&apikey=${API_KEYS.GNEWS}`;
-        const res = await fetch(url);
+        const res = await fetch(`${PROXY}/gnews?q=${encodeURIComponent(query)}&lang=${lang}`);
         if (!res.ok) throw new Error(`GNews failed: ${res.status}`);
         const data = await res.json();
         return (data.articles || [])
@@ -639,8 +638,7 @@ async function fetchFromGNews(lang) {
 async function fetchFromNewsAPI(lang) {
     try {
         const query = lang === 'es' ? 'ciberseguridad OR malware OR hacker' : 'cybersecurity OR malware OR hacker OR "data breach"';
-        const target = `https://newsapi.org/v2/everything?q=${encodeURIComponent(query)}&language=${lang}&sortBy=publishedAt&pageSize=25&apiKey=${API_KEYS.NEWSAPI}`;
-        const res = await fetch(CORS_PROXY + encodeURIComponent(target));
+        const res = await fetch(`${PROXY}/newsapi?q=${encodeURIComponent(query)}&lang=${lang}`);
         if (!res.ok) throw new Error(`NewsAPI failed: ${res.status}`);
         const data = await res.json();
         return (data.articles || [])
@@ -651,7 +649,7 @@ async function fetchFromNewsAPI(lang) {
 
 async function fetchFromRSS(feed) {
     try {
-        const res = await fetch(CORS_PROXY + encodeURIComponent(feed.url));
+        const res = await fetch(`${PROXY}/rss?url=${encodeURIComponent(feed.url)}`);
         if (!res.ok) throw new Error(`RSS fetch failed for ${feed.name}: ${res.status}`);
 
         const xmlText = await res.text();
@@ -669,7 +667,7 @@ async function fetchFromRSS(feed) {
             const article = {
                 title: title,
                 url: link,
-                publishedAt: new Date(pubDate).toISOString(),
+                publishedAt: (isNaN(new Date(pubDate)) ? new Date() : new Date(pubDate)).toISOString(),
                 description: description,
                 source: { name: feed.name }
             };
