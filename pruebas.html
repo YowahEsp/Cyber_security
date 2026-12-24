@@ -1,0 +1,349 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>pruebas</title></head><body><pre id="o">cargando</pre><script>
+'use strict';
+
+/* ===== CONFIGURACIÓN =====
+   Todo pasa por el Worker propio, que guarda las claves. Aquí no debe haber NUNCA una clave. */
+const PROXY     = 'https://noticias-proxy.esperance.workers.dev';
+const POR_PAG   = 15;
+const HORA      = 36e5, DIA = 24 * HORA;
+const CACHE_TTL = 30 * 60 * 1000;   // no se vuelve a pedir una fuente antes de 30 min
+const CACHE_MAX = 7 * DIA;          // si una fuente cae, se usan sus últimas noticias (máx. 7 días)
+const ESPERA    = 15000;
+const CACHE_PRE = 'cyber_v1_';      // cambiar el número si se modifica el filtro
+
+/* ===== FUENTES =====
+   tipo  oficial | especializado (en las API, siempre prensa)
+   min   puntuación temática mínima (0 = se acepta todo)
+   dias  antigüedad máxima (30 si no se indica)
+   max   tope de noticias, para que los medios que publican por decenas no lo llenen todo (12) */
+const esp = (id, nombre, url, extra) => ({ id, nombre, url, tipo: 'especializado', min: 0, ...extra });
+const ofi = (id, nombre, url, extra) => ({ id, nombre, url, tipo: 'oficial', min: 0, ...extra });
+
+const FUENTES = {
+  es: [
+    ofi('incibe_ciu', 'INCIBE · Ciudadanía', 'https://www.incibe.es/ciudadania/avisos/feed', { dias: 90 }),
+    ofi('incibe_emp', 'INCIBE · Empresas', 'https://www.incibe.es/empresas/avisos/feed', { dias: 90 }),
+    esp('hispasec', 'Una al día (Hispasec)', 'https://unaaldia.hispasec.com/feed', { dias: 90 }),
+    esp('seguinfo', 'Segu-Info', 'https://feeds.feedburner.com/NoticiasSeguridadInformatica', { min: 2 }),
+    esp('artwork', 'Security Art Work', 'https://securityartwork.es/feed/', { dias: 90 }),
+    esp('redeszone', 'RedesZone', 'https://www.redeszone.net/feed/', { min: 4 }),
+    { id: 'gnews', nombre: 'GNews', api: 'gnews', dias: 15,
+      q: 'ciberseguridad OR ciberataque OR ransomware OR malware OR phishing OR hackeo OR ciberdelincuentes OR "robo de datos" OR "filtración de datos"' },
+    { id: 'newsapi', nombre: 'NewsAPI', api: 'newsapi', dias: 15, max: 20,
+      q: 'ciberataque OR ciberataques OR ciberseguridad OR ransomware OR malware OR phishing OR smishing OR hackeo OR hackers OR ciberdelincuentes OR "robo de datos" OR "filtración de datos" OR "brecha de seguridad"' }
+  ],
+  en: [
+    ofi('cisa', 'CISA', 'https://www.cisa.gov/cybersecurity-advisories/all.xml', { max: 8 }),
+    ofi('certeu', 'CERT-EU', 'https://cert.europa.eu/publications/security-advisories-rss', { max: 8 }),
+    esp('thn', 'The Hacker News', 'https://feeds.feedburner.com/TheHackersNews'),
+    esp('krebs', 'Krebs on Security', 'https://krebsonsecurity.com/feed/', { dias: 60 }),
+    esp('cluley', 'Graham Cluley', 'https://grahamcluley.com/feed/'),
+    esp('schneier', 'Schneier on Security', 'https://www.schneier.com/feed/atom/', { min: 2 }),
+    esp('darkreading', 'Dark Reading', 'https://www.darkreading.com/rss.xml', { min: 1 }),
+    esp('secaffairs', 'Security Affairs', 'https://securityaffairs.com/feed'),
+    esp('hackread', 'HackRead', 'https://www.hackread.com/feed', { min: 2 }),
+    esp('record', 'The Record', 'https://therecord.media/feed/', { min: 1 }),
+    esp('securelist', 'Securelist (Kaspersky)', 'https://securelist.com/feed/', { dias: 60 }),
+    esp('malwarebytes', 'Malwarebytes Labs', 'https://www.malwarebytes.com/blog/feed/index.xml'),
+    esp('checkpoint', 'Check Point Research', 'https://research.checkpoint.com/feed', { dias: 60 }),
+    esp('sans', 'SANS Internet Storm Center', 'https://isc.sans.edu/rssfeed_full.xml', { max: 6 }),
+    esp('sentinel', 'SentinelLabs', 'https://www.sentinelone.com/labs/feed/', { dias: 60 }),
+    esp('sophos', 'Sophos Research', 'https://news.sophos.com/en-us/category/threat-research/feed/', { dias: 60 }),
+    esp('huntress', 'Huntress', 'https://www.huntress.com/blog/rss.xml', { min: 2, max: 6 }),
+    esp('unit42', 'Unit 42', 'https://unit42.paloaltonetworks.com/feed/', { dias: 60 }),
+    esp('talos', 'Cisco Talos', 'https://blog.talosintelligence.com/rss/', { max: 8 }),
+    esp('zdi', 'Zero Day Initiative', 'https://www.zerodayinitiative.com/rss/published/', { max: 4 }),
+    esp('elastic', 'Elastic Security Labs', 'https://www.elastic.co/security-labs/rss/feed.xml', { dias: 60, max: 6 }),
+    esp('eset', 'WeLiveSecurity (ESET)', 'https://www.welivesecurity.com/en/rss/feed/', { dias: 60 }),
+    esp('secweek', 'SecurityWeek', 'https://www.securityweek.com/feed/', { min: 1 }),
+    esp('databreaches', 'DataBreaches.net', 'https://databreaches.net/feed/'),
+    { id: 'gnews', nombre: 'GNews', api: 'gnews', dias: 15,
+      q: 'cybersecurity OR cyberattack OR ransomware OR malware OR phishing OR "data breach" OR hackers OR "zero-day"' },
+    { id: 'newsapi', nombre: 'NewsAPI', api: 'newsapi', dias: 15,
+      q: 'cyberattack OR "cyber attack" OR ransomware OR malware OR phishing OR "data breach" OR "zero-day" OR cybercriminals OR hackers' }
+  ]
+};
+
+/* ===== FILTRO TEMÁTICO =====
+   Palabras COMPLETAS, en minúsculas y sin tildes.
+   FUERTE: inequívocamente de ciberseguridad. DÉBIL: solo suma en compañía. */
+const lista = s => s.trim().split(/\s+\|\s+/).map(p => new RegExp(`(?<![a-z0-9ñ])(?:${p})(?![a-z0-9ñ])`));
+
+const TEMA = {
+  es: {
+    fuerte: lista(`ciberseguridad | ciber ?ataques? | ciber ?(?:delincuen[a-z]*|crimen|criminal[a-z]*|estaf[a-z]*|amenazas?|espionaje|guerra|incidentes?|delitos?|espias?|defensa|resiliencia)
+      | hacke(?:o|os|ar|a|an|ad[oa]s?|aron|ando) | hackers? | piratas? informatic[oa]s? | pirateo informatico | malware | ransomware | phishing | smishing | vishing | quishing
+      | troyanos? | spyware | botnets? | ddos | denegacion de servicio | zero-?days? | dia cero | cve-\\d{4}-\\d+ | cves? | dark ?web | sim swapping
+      | brechas? de (?:datos|seguridad|ciberseguridad) | (?:filtraci[a-z]+|robo|fuga|exfiltracion) (?:masiv[oa] )?de (?:datos|credenciales|contraseñas|informacion personal) | infostealers? | stealers? | backdoors? | rootkits?
+      | apt\\d+ | exploits? | ejecucion (?:remota )?de (?:codigo|instrucciones) | fallos? (?:graves? |criticos? )?de seguridad | agujeros? de seguridad | (?:parches?|actualizacion(?:es)?) de seguridad
+      | (?:multiples |nuevas? )?vulnerabilidad(?:es)? (?:critic|grav|de dia|en (?:el kernel|productos|windows|android|ios|chrome|linux|wordpress|cisco|fortinet|microsoft))[a-z]* | incibe | ccn-cert | openssl | bitlocker`),
+    debil: lista(`vulnerabilidad(?:es)? | vulnerables? | ataques? | datos personales | contraseñas? | cifrados? | estafas? | estafadores | fraudes? | virus | antivirus | cortafuegos | firewalls? | vpn | privacidad | aepd
+      | parches? | parchea[a-z]* | informatic[oa]s? | credenciales | filtra[a-z]* | servidor(?:es)? | extorsion[a-z]* | suplanta[a-z]* | falsos? sms | fraudulent[oa]s? | malicios[oa]s? | seguridad | acceso no autorizado
+      | deepfakes? | omision de autenticacion | inyeccion | comprometid[oa]s? | criptografia[a-z]* | huella digital`)
+  },
+  en: {
+    fuerte: lista(`cyber ?security | infosec | cyber-? ?(?:attack(?:s|ers?)?|crime|criminals?|threats?|espionage|incidents?|warfare|spies|scams?|gangs?|extortion|operations?|insurance|agency|defen[cs]es?|resilience)
+      | hack(?:ed|ers?|ing) | malware | ransomware | phishing | smishing | vishing | spear-?phishing | spyware | stalkerware | adware | botnets? | ddos | zero-?days? | 0-?days? | cve-\\d{4}-\\d+ | cves? | dark ?web | sim[- ]swapp[a-z]*
+      | (?:data|security|privacy) breach(?:es)? | data (?:leaks?|theft|exposure|exfiltration) | infostealers? | (?:info(?:rmation)? )?stealers? | backdoors? | backdoored | trojan | rootkits? | worm(?:able)? | wiper | threat (?:actors?|intelligence|hunting) | apt ?\\d+
+      | remote code execution | rce | privilege escalation | (?:security|critical|high-severity|authentication|auth) (?:flaws?|bugs?|vulnerabilit(?:y|ies)|holes?|patch(?:es)?|bypass) | patch tuesday | supply[- ]chain (?:attacks?|compromise)
+      | credential (?:theft|stuffing|harvesting) | exploit(?:s|ed|ation)? | command injection | sql injection | clickfix | social engineering | cisa`),
+    debil: lista(`vulnerabilit(?:y|ies) | vulnerable | attack(?:s|ers?)? | breach(?:es|ed)? | leak(?:s|ed)? | passwords? | passkeys? | encrypt[a-z]* | cryptograph[a-z]* | scam(?:s|mers?)? | fraud | privacy | surveillance | hacks?
+      | patch(?:es|ed)? | firewalls? | vpns? | antivirus | credentials? | extort[a-z]* | impersonat[a-z]* | malicious | security | secure | stolen | compromised? | deepfakes? | flaws? | bugs? | payloads? | sideload[a-z]* | trojans
+      | obfuscat[a-z]* | reverse engineering | detection | intrusions? | threats? | honeypots? | nation-state`)
+  }
+};
+
+// Sentidos ajenos: se borran antes de puntuar para que no cuenten.
+const FALSOS = /(?:life|growth|bio|travel|kitchen|beauty|parenting|cleaning)[- ]?hack(?:s|ers?|ing)?|hackathons?|hackatones?|hackaton|hacks? de (?:vida|cocina|limpieza|belleza)|biohack[a-z]*|usc trojans|troy trojans|virus (?:respiratorio|sincitial|del? (?:gripe|papiloma|nilo|covid))|ataques? (?:al corazon|de (?:ansiedad|panico|risa))|heart attacks?|panic attacks?|caballos? de troya/g;
+
+// Guías de compra, ofertas, ficción y cotizaciones. Solo se aplica a la prensa.
+const RUIDO = lista(`(?:que|cual(?:es)?|mejor(?:es)?) (?:es el mejor )?(?:antivirus|vpn) | (?:merece|vale) (?:realmente )?la pena (?:pagar|comprar) | ofertas? | chollos? | descuentos? | cupon(?:es)? | rebajas? | black friday | best (?:antivirus|vpns?|password managers?) | deals? | discounts? | coupons? | gift guide
+  | videojuegos? | gameplay | video ?games? | peliculas? | trailers? | estreno | temporada \\d+ | season \\d+ | box office | sitcom | novela | thriller | anime
+  | horoscopo | quiz | crossword | crucigrama | precio de(?:l)? (?:bitcoin|btc|xrp|ethereum) | price prediction | stocks? to buy | (?:stock|share) price | shares (?:jump|surge|fall|rise|climb|slide)s? | nasdaq: ?[a-z]+ | market size | cagr
+  | pypi | npmjs | v?\\d+\\.\\d+\\.\\d+ released?`);
+
+// Entradas de los medios especializados que no son noticias.
+const RELLENO = /webinars?|sponsored|podcast|stormcast|smashing security|newsletter|quiz|squid blogging|upcoming speaking|\[?virtual event|a week in security|week in review|giveaway|sorteo|we are hiring/;
+
+const plano = s => String(s || '').toLowerCase()
+  .replace(/ñ/g, '\u0001').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\u0001/g, 'ñ')
+  .replace(/[’‘]/g, "'").replace(/[‐‑–]/g, '-').replace(/\s+/g, ' ');
+
+const cuenta = (regs, t) => regs.reduce((n, r) => n + (r.test(t) ? 1 : 0), 0);
+
+// Título fuerte 4 (máx. 8) · título débil 2 (máx. 4) · resumen fuerte 2 (máx. 4) · resumen débil 1 (máx. 2)
+function puntuar(titulo, resumen, lang) {
+  const t = plano(titulo).replace(FALSOS, ' ');
+  const d = plano(resumen).replace(FALSOS, ' ');
+  const { fuerte, debil } = TEMA[lang];
+  const tf = cuenta(fuerte, t), td = cuenta(debil, t), df = cuenta(fuerte, d);
+  return {
+    puntos: 4 * Math.min(tf, 2) + 2 * Math.min(td, 2) + 2 * Math.min(df, 2) + Math.min(cuenta(debil, d), 2),
+    fuertes: tf + df, enTitulo: tf + td
+  };
+}
+
+function esTematica(a, f, lang) {
+  const { puntos, fuertes, enTitulo } = puntuar(a.title, a.description, lang);
+  if (f.api) {
+    // Prensa generalista: un término inequívoco, y el titular tiene que ir de esto
+    if (cuenta(RUIDO, plano(`${a.title} ${a.description}`))) return false;
+    return fuertes > 0 && enTitulo > 0 && puntos >= 4;
+  }
+  return !RELLENO.test(plano(a.title)) && puntos >= f.min;
+}
+
+// Las API cuelan artículos en otro idioma (o en otro alfabeto) y enlaces que solo llevan a un aviso de cookies.
+const FUNC = {
+  es: /(?<![a-z])(?:el|la|los|las|de|del|que|un|una|por|con|en|para|su|se|es)(?![a-z])/g,
+  en: /(?<![a-z])(?:the|of|and|to|in|is|with|for|that|from|on|this|are|by|was)(?![a-z])/g
+};
+function idiomaCorrecto(a, lang) {
+  const t = plano(`${a.title} ${a.description}`);
+  const letras = (t.match(/\p{L}/gu) || []).length, latinas = (t.match(/[a-zñ]/g) || []).length;
+  if (latinas < letras * .7) return false;
+  const n = l => (t.match(FUNC[l]) || []).length;
+  return n(lang) >= n(lang === 'es' ? 'en' : 'es');
+}
+const enlaceUtil = u => !/^https?:\/\/consent\./i.test(u);
+
+/* ===== TEMAS: se decide por el titular y, si no basta, por el resumen ===== */
+const TEMAS = {
+  ransomware: { es: 'Ransomware', re: /ransomware|extorsion|extortion|lockbit|cifr[a-z]+ los (?:datos|sistemas)/ },
+  estafas:    { es: 'Estafas y phishing', re: /phishing|smishing|vishing|quishing|estafa|fraud|suplant|scam|impersonat|falsos? (?:sms|correo|concurso|anuncio)|sim swapp|social engineering|clickfix|deepfake/ },
+  brechas:    { es: 'Robos de datos', re: /brechas? de (?:datos|seguridad)|filtraci|filtrad|(?:robo|robad|fuga|exfiltra)[a-z]* .{0,30}(?:datos|credenciales|contraseñas)|breach|data (?:leak|theft|exposure)|leaked|stolen|hackeo|hackead|datos personales/ },
+  fallos:     { es: 'Vulnerabilidades', re: /cve-?\d|(?<![a-z])cves?(?![a-z])|vulnerab|zero-?day|0-?day|dia cero|patch|parche|remote code|(?<![a-z])rce(?![a-z])|flaw|(?<![a-z])bugs?(?![a-z])|exploit|(?:fallos?|agujeros?|actualizacion[a-z]*) .{0,12}de seguridad|ejecucion (?:remota )?de|inyeccion|injection|omision de autent|bypass|privilege escalation|advisory/ },
+  malware:    { es: 'Malware y grupos', re: /malware|troyan|trojan|spyware|botnet|stealer|backdoor|rootkit|(?<![a-z])worm|wiper|(?<![a-z])apt ?\d|threat actor|espionage|espionaje|loader|(?<![a-z])rat(?![a-z])/ }
+};
+function temaDe(a) {
+  for (const t of [plano(a.title), plano(a.description)])
+    for (const k in TEMAS) if (TEMAS[k].re.test(t)) return k;
+  return '';
+}
+
+// Solo se marca como urgente lo que el propio medio dice que YA se está explotando.
+const EXPLOTADA = /explotacion activa|explota(?:d[oa]s?|ndo|n) (?:ya |de forma |forma )?(?:activa(?:mente)?|en ataques)|(?:esta|estan) siendo explotad|actively exploit|under active (?:attack|exploit)|active(?:ly)? exploitation|exploited in (?:the wild|attacks|zero-day)|exploited (?:as a )?zero-?day|known exploited|in-the-wild exploit|emergency directive|hackers? (?:are )?(?:now )?exploit(?:ing)?/;
+const NEGADA = /(?:no (?:hay |se )?(?:consta|evidencia|indicios|tiene constancia)|not (?:aware of|been|being|known)|no (?:evidence|reports?|indication|known)|sin (?:evidencias?|constancia)).{0,60}(?:explot|exploit)/;
+const esUrgente = a => { const t = plano(`${a.title}. ${a.description}`); return EXPLOTADA.test(t) && !NEGADA.test(t); };
+/* ===== FIN DEL FILTRO ===== */
+
+/* ===== NORMALIZACIÓN ===== */
+// DOMParser no ejecuta nada ni carga imágenes: seguro con HTML ajeno
+const aDoc = html => new DOMParser().parseFromString(String(html || ''), 'text/html');
+const aTexto = html => {
+  const doc = aDoc(html);
+  doc.querySelectorAll('script,style').forEach(n => n.remove());
+  return (doc.body.textContent || '').replace(/\s+/g, ' ').trim();
+};
+const recorta = (t, n) => t.length > n ? t.slice(0, n).replace(/\s+\S*$/, '') + '…' : t;
+const esc = s => String(s ?? '')
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+function urlSegura(u) {
+  try {
+    const x = new URL(String(u || '').trim());
+    return x.protocol === 'https:' || x.protocol === 'http:' ? x.href : '';
+  } catch { return ''; }
+}
+
+const limpiaResumen = (t, titulo) => (titulo && t.startsWith(titulo) ? t.slice(titulo.length) : t)
+  .replace(/\s*(?:The post|La entrada) .{0,250}?(?:appeared first on|first appeared on|se publicó primero en|aparece primero en).*$/i, '')
+  .replace(/\s*(?:\[…\]|\[\.\.\.\]|\[&hellip;\]|Continue reading .*|Read more.*|Leer más.*)$/i, '')
+  .trim();
+
+function articulo(o) {
+  const fecha = Date.parse(o.fecha);
+  const title = aTexto(o.titulo);
+  const a = {
+    title,
+    url: urlSegura(o.url),
+    publishedAt: Number.isNaN(fecha) ? 0 : Math.min(fecha, Date.now()),   // sin fecha legible se descarta: no se hace pasar por nueva
+    description: recorta(limpiaResumen(aTexto(o.resumen), title), 240),
+    imagen: urlSegura(o.imagen).replace(/^http:/, 'https:'),
+    medio: aTexto(o.medio) || 'Desconocido',
+    tipo: o.tipo
+  };
+  a.tema = temaDe(a);
+  a.urgente = esUrgente(a);
+  return a;
+}
+
+/* ===== DESCARGA ===== */
+async function pedir(ruta) {
+  const res = await fetch(PROXY + ruta, { signal: AbortSignal.timeout(ESPERA) });
+  if (!res.ok) {
+    const cuerpo = await res.text().catch(() => '');
+    throw new Error(/host no permitido/.test(cuerpo) ? 'falta autorizar su dominio en el Worker' : `HTTP ${res.status}`);
+  }
+  return res;
+}
+
+async function bajarAPI(f, lang) {
+  // Buscar solo en titular y resumen: en el texto completo basta una mención de pasada
+  const campos = f.api === 'newsapi' ? 'searchIn=title,description' : 'in=title,description';
+  const data = await (await pedir(`/${f.api}?q=${encodeURIComponent(f.q)}&lang=${lang}&${campos}`)).json();
+  if (!Array.isArray(data.articles)) throw new Error(data.message || data.error || 'respuesta sin artículos');
+  return data.articles.map(a => articulo({
+    titulo: a.title, url: a.url, fecha: a.publishedAt, resumen: a.description,
+    imagen: a.urlToImage || a.image, medio: a.source?.name, tipo: 'prensa'
+  }));
+}
+
+function imagenRSS(item, cuerpo) {
+  for (const tag of ['media:content', 'media:thumbnail', 'enclosure']) {
+    for (const n of item.getElementsByTagName(tag)) {
+      const u = n.getAttribute('url');
+      const clase = `${n.getAttribute('type') || ''}${n.getAttribute('medium') || ''}`;
+      if (u && (!clase || /image/.test(clase))) return u;
+    }
+  }
+  const img = [...aDoc(cuerpo).querySelectorAll('img[src]')].find(i => i.getAttribute('width') !== '1');
+  return img ? img.getAttribute('src') : '';
+}
+
+async function bajarRSS(f) {
+  const xml = await (await pedir(`/rss?url=${encodeURIComponent(f.url)}`)).text();
+  const doc = new DOMParser().parseFromString(xml.trim(), 'application/xml');
+  if (doc.querySelector('parsererror')) throw new Error('no devuelve un RSS válido');
+  const hijo = (it, ...tags) => {
+    for (const t of tags) for (const n of it.children) if (n.nodeName.toLowerCase() === t && n.textContent.trim()) return n.textContent.trim();
+    return '';
+  };
+  const items = [...doc.querySelectorAll('item, entry')];
+  if (!items.length) throw new Error('devuelve un RSS vacío');
+  return items.slice(0, 60).map(it => {
+    // En Atom hay varios <link>: el del artículo es «alternate», no el de comentarios
+    const enlace = [...it.children].find(n => n.nodeName === 'link' && (n.getAttribute('rel') || 'alternate') === 'alternate');
+    return articulo({
+      titulo: hijo(it, 'title'),
+      url: enlace?.getAttribute('href') || enlace?.textContent,
+      fecha: hijo(it, 'pubdate', 'published', 'updated', 'dc:date'),
+      resumen: hijo(it, 'description', 'summary', 'content', 'content:encoded'),
+      imagen: imagenRSS(it, `${hijo(it, 'description')} ${hijo(it, 'content:encoded', 'content')}`),
+      medio: f.nombre, tipo: f.tipo
+    });
+  });
+}
+
+/* ===== CACHÉ POR FUENTE ===== */
+const cache = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+  set(k, data) { try { localStorage.setItem(k, JSON.stringify({ ts: Date.now(), data })); } catch { /* sin espacio: se sigue sin caché */ } }
+};
+
+const vale = (a, f, lang) => a.title && a.url && a.publishedAt && !/\[removed\]/i.test(a.title)
+  && Date.now() - a.publishedAt < (f.dias || 30) * DIA && esTematica(a, f, lang)
+  && (!f.api || (idiomaCorrecto(a, lang) && enlaceUtil(a.url)));
+
+// Devuelve { f, estado: 'ok' | 'guardada' | 'caida', data, error }
+async function cargarFuente(f, lang) {
+  const k = `${CACHE_PRE}${lang}_${f.id}`;
+  const previa = cache.get(k);
+  if (previa && Date.now() - previa.ts < CACHE_TTL) return { f, estado: 'ok', data: previa.data };
+  try {
+    const crudas = await (f.api ? bajarAPI(f, lang) : bajarRSS(f));
+    const data = crudas.filter(a => vale(a, f, lang)).sort((a, b) => b.publishedAt - a.publishedAt).slice(0, f.max || 12);
+    cache.set(k, data);
+    return { f, estado: 'ok', data };
+  } catch (e) {
+    const error = e.name === 'TimeoutError' ? 'tarda demasiado' : e.message;
+    console.warn(`[${lang}] ${f.nombre}: ${error}`);
+    if (previa && Date.now() - previa.ts < CACHE_MAX) return { f, estado: 'guardada', data: previa.data, error };
+    return { f, estado: 'caida', data: [], error };
+  }
+}
+
+/* Duplicados: misma URL, mismo titular, o la misma historia en DOS medios distintos
+   (se comparan raíces de 5 letras, sin contar las palabras vacías ni las que aquí salen siempre). */
+const VACIAS = new Set(('sobre para como este esta estos estas entre desde hasta tras pero donde cuando segun about with from that this what when where they their have over into after says '
+  + 'ciberataque ciberseguridad hackeo hackers datos seguridad vulnerabilidad vulnerabilidades multiples productos cyber security cybersecurity vulnerability vulnerabilities attack attacks data breach hackers malware ransomware critical flaw flaws').split(' '));
+const raices = t => new Set(plano(t).replace(/[^a-z0-9ñ ]/g, ' ').split(' ').filter(w => w.length > 3 && !VACIAS.has(w)).map(w => w.slice(0, 5)));
+const claveURL = u => { const x = new URL(u); return (x.hostname.replace(/^www\./, '') + x.pathname).replace(/\/+$/, '').toLowerCase(); };
+function sinDuplicados(arts) {
+  const urls = new Set(), vistos = [];
+  return arts.filter(a => {
+    const u = claveURL(a.url), t = plano(a.title), p = raices(a.title);
+    if (urls.has(u)) return false;
+    for (const v of vistos) {
+      if (v.t === t) return false;
+      if (v.medio === a.medio) continue;
+      const comunes = [...p].filter(w => v.p.has(w)).length;
+      const parecido = comunes / Math.max(1, Math.min(p.size, v.p.size));
+      if ((comunes >= 3 && parecido >= .6) || (comunes >= 4 && parecido >= .5)) return false;
+    }
+    urls.add(u); vistos.push({ t, p, medio: a.medio });
+    return true;
+  });
+}
+
+// Por fecha, pero sin más de dos seguidas del mismo medio
+function variar(arts) {
+  const cola = [...arts], out = [];
+  while (cola.length) {
+    const [x, y] = out.slice(-2);
+    const repite = y && x.medio === y.medio ? y.medio : null;
+    let i = repite ? cola.findIndex(a => a.medio !== repite && cola[0].publishedAt - a.publishedAt < 2 * DIA) : 0;
+    out.push(cola.splice(Math.max(i, 0), 1)[0]);
+  }
+  return out;
+}
+
+/* ===== ILUSTRACIONES PROPIAS (cuando el medio no da imagen) ===== */
+const DIBUJOS = {
+  ransomware: '<rect x="150" y="102" width="100" height="78" rx="8"/><path d="M168 102V78a32 32 0 0 1 64 0v24"/><circle cx="200" cy="134" r="9"/><path d="M200 143v17"/>',
+  estafas: '<rect x="118" y="68" width="164" height="104" rx="6"/><path d="m120 72 80 58 80-58"/><path d="M200 130v44a16 16 0 0 0 32 0v-10l-10 10"/>',
+  brechas: '<ellipse cx="200" cy="62" rx="58" ry="18"/><path d="M142 62v98c0 10 26 18 58 18s58-8 58-18V62M142 95c0 10 26 18 58 18s58-8 58-18M142 128c0 10 26 18 58 18s58-8 58-18"/><path d="m290 96 26 16-26 16M268 112h46"/>',
+  fallos: '<path d="M200 34 268 58v52c0 42-30 68-68 84-38-16-68-42-68-84V58Z"/><path d="m206 60-20 42 26 10-18 50"/>',
+  malware: '<ellipse cx="200" cy="122" rx="38" ry="50"/><path d="M200 74v96M176 82q24-34 48 0M162 104l-32-18M162 126h-38M166 148l-30 22M238 104l32-18M238 126h38M234 148l30 22"/>',
+  '': '<path d="M200 34 268 58v52c0 42-30 68-68 84-38-16-68-42-68-84V58Z"/><path d="m172 112 20 20 38-42"/>'
+};
+const dibujo = a => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 225"><rect width="400" height="225" fill="#101510"/><g fill="none" stroke="#00ff41" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" opacity=".75">${DIBUJOS[a.tema]}</g></svg>`)}`;
+
+
+FUENTES.es.push(...['https://www.welivesecurity.com/es/feed/','https://www.welivesecurity.com/es/rss/feed','https://www.welivesecurity.com/la-es/feed/','https://www.incibe.es/incibe-cert/alerta-temprana/avisos/feed','https://www.incibe.es/incibe-cert/alerta-temprana/avisos-seguridad/feed','https://www.incibe.es/incibe-cert/blog/feed','https://www.redeszone.net/noticias/seguridad/feed/','https://www.redeszone.net/category/seguridad/feed/','https://securelist.lat/feed/'].map((u,i)=>esp('x'+i,'CAND '+u,u)));
+(async()=>{const L=new URLSearchParams(location.search).get('l')||'es';const out=document.getElementById('o');
+const r=await Promise.all(FUENTES[L].map(async f=>{try{const c=await(f.api?bajarAPI(f,L):bajarRSS(f));const ok=c.filter(a=>vale(a,f,L));
+return `## ${f.nombre} | ${c.length} crudas, ${ok.length} pasan\n`+c.slice(0,f.api?20:9).map(a=>`${vale(a,f,L)?'+':'-'}${puntuar(a.title,a.description,L).puntos} ${new Date(a.publishedAt).toISOString().slice(5,10)} [${a.tema||'·'}${a.urgente?' URG':''}] ${a.title.slice(0,95)}${a.imagen?' {i}':''}`).join('\n')}catch(e){return `## ${f.nombre} | ERROR ${e.message}`}}));
+out.textContent=r.join('\n')+'\nFIN';})();
+</script></body></html>
